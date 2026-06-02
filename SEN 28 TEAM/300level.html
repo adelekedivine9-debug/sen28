@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>300 Level — SEN 28</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #060f2e;
+      --blue:    #1d4ed8;
+      --mid:     #2563eb;
+      --sky:     #3b82f6;
+      --gold:    #fbbf24;
+      --white:   #ffffff;
+      --muted:   #6b8cc7;
+      --muted2:  #93c5fd;
+      --surface: rgba(255,255,255,0.04);
+      --border:  rgba(255,255,255,0.08);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg {
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse 65% 45% at 8% 0%,  rgba(29,78,216,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 35% at 92% 88%, rgba(37,99,235,0.14) 0%, transparent 55%),
+        linear-gradient(165deg,#060f2e 0%,#091840 45%,#060f2e 100%);
+    }
+    .bg::after {
+      content:''; position:absolute; inset:0;
+      background: repeating-linear-gradient(
+        0deg, transparent 0,transparent 80px,
+        rgba(255,255,255,0.009) 80px,rgba(255,255,255,0.009) 160px
+      );
+    }
+
+    .blob { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; animation:blobDrift 16s ease-in-out infinite alternate; }
+    .b1 { width:400px; height:400px; top:-80px; right:-70px; background:rgba(29,78,216,0.16); }
+    .b2 { width:200px; height:200px; bottom:10%; left:-50px; background:rgba(251,191,36,0.07); animation-delay:7s; }
+    @keyframes blobDrift {
+      from { transform:scale(1) translate(0,0); }
+      to   { transform:scale(1.08) translate(10px,-16px); }
+    }
+
+    .page { position:relative; z-index:1; max-width:1000px; margin:0 auto; padding:36px 24px 80px; }
+
+    /* topbar */
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:36px; flex-wrap:wrap; gap:12px;
+      padding-bottom:24px; border-bottom:1px solid var(--border);
+    }
+    .back-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:13px;
+      letter-spacing:.06em; text-transform:uppercase;
+      color:var(--muted); text-decoration:none;
+      padding:9px 18px;
+      background:var(--surface); border:1px solid var(--border); border-radius:8px;
+      transition:all .2s;
+    }
+    .back-btn:hover { background:rgba(29,78,216,0.20); border-color:rgba(59,130,246,0.4); color:var(--white); }
+    .back-btn svg { width:14px; height:14px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .topbar-right {
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+    }
+    .topbar-right span { color:var(--white); }
+
+    /* hero */
+    .hero { margin-bottom:28px; animation:fadeUp .5s ease both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.14em; text-transform:uppercase; color:var(--sky); margin-bottom:12px;
+    }
+    .eyebrow-line { width:24px; height:1px; background:var(--sky); }
+    .hero-title {
+      font-family:'Bebas Neue',sans-serif;
+      font-size:clamp(40px,6vw,64px); letter-spacing:.03em; line-height:.92;
+      color:var(--white); margin-bottom:12px;
+    }
+    .hero-title .accent { color:var(--gold); }
+    .hero-sub {
+      font-size:14px; font-weight:400; color:var(--muted); line-height:1.7;
+      max-width:520px; letter-spacing:.01em;
+    }
+
+    /* stat cards */
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px;
+      padding:20px 18px; position:relative; overflow:hidden;
+      transition:border-color .2s,transform .2s,background .2s;
+      animation:fadeUp .5s ease both;
+    }
+    .stat-card:nth-child(1){animation-delay:.08s}
+    .stat-card:nth-child(2){animation-delay:.14s}
+    .stat-card:nth-child(3){animation-delay:.20s}
+    .stat-card:nth-child(4){animation-delay:.26s}
+    .stat-card:hover { border-color:rgba(59,130,246,0.35); background:rgba(29,78,216,0.12); transform:translateY(-2px); }
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+    .stat-card:nth-child(1)::before { background:linear-gradient(90deg,#3b82f6,#1d4ed8); }
+    .stat-card:nth-child(2)::before { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
+    .stat-card:nth-child(3)::before { background:linear-gradient(90deg,#34d399,#059669); }
+    .stat-card:nth-child(4)::before { background:linear-gradient(90deg,#a78bfa,#7c3aed); }
+    .stat-icon-wrap {
+      width:30px; height:30px; border-radius:8px; margin-bottom:12px;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(255,255,255,0.06);
+    }
+    .stat-icon-wrap svg { width:16px; height:16px; fill:none; stroke:var(--muted2); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .stat-num {
+      font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:.02em;
+      color:var(--white); line-height:1; margin-bottom:4px;
+    }
+    .stat-label {
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+    }
+
+    /* controls */
+    .controls { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .search-wrap { flex:1; min-width:200px; position:relative; }
+    .search-wrap svg {
+      position:absolute; left:13px; top:50%; transform:translateY(-50%);
+      width:15px; height:15px; fill:none; stroke:var(--muted);
+      stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+    }
+    .search-input {
+      width:100%; background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:10px 14px 10px 40px;
+      font-family:'Barlow',sans-serif; font-size:14px; font-weight:400;
+      color:var(--white); outline:none; letter-spacing:.01em;
+      transition:border-color .2s,background .2s;
+    }
+    .search-input::placeholder { color:var(--muted); }
+    .search-input:focus { border-color:rgba(59,130,246,0.5); background:rgba(29,78,216,0.12); }
+
+    .filter-btn {
+      display:inline-flex; align-items:center; gap:5px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:10px 14px;
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.07em; text-transform:uppercase;
+      color:var(--muted); cursor:pointer; transition:all .18s; white-space:nowrap;
+    }
+    .filter-btn:hover { color:var(--white); border-color:rgba(59,130,246,0.4); background:rgba(29,78,216,0.16); }
+    .filter-btn.active { color:var(--gold); border-color:rgba(251,191,36,0.45); background:rgba(251,191,36,0.08); }
+    .filter-btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+    /* save button */
+    .save-btn {
+      display:inline-flex; align-items:center; gap:6px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:10px 16px;
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.07em; text-transform:uppercase;
+      color:var(--muted); cursor:pointer; transition:all .18s;
+      margin-left:auto;
+    }
+    .save-btn:hover { color:var(--gold); border-color:rgba(251,191,36,0.45); background:rgba(251,191,36,0.08); }
+    .save-btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+    /* table */
+    .table-wrap {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:16px; overflow:hidden;
+    }
+    table { width:100%; border-collapse:collapse; }
+    thead { background:rgba(9,28,70,0.90); border-bottom:1px solid var(--border); }
+    thead th {
+      padding:13px 18px;
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.10em; text-transform:uppercase; color:var(--muted); text-align:left;
+    }
+    thead th.c { text-align:center; }
+
+    tbody tr {
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      transition:background .15s;
+      animation:rowIn .35s ease both;
+    }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:rgba(29,78,216,0.10); }
+    @keyframes rowIn { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:translateX(0)} }
+
+    td { padding:13px 18px; font-size:14px; font-weight:500; color:var(--white); vertical-align:middle; }
+    td.c { text-align:center; }
+
+    .rank-num {
+      font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700;
+      color:rgba(255,255,255,0.20); letter-spacing:.02em;
+    }
+
+    .player-cell { display:flex; align-items:center; gap:12px; }
+    .avatar {
+      width:36px; height:36px; border-radius:6px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:800;
+      color:var(--white); letter-spacing:.03em;
+      border:1px solid rgba(255,255,255,0.10);
+      transition:border-color .2s;
+    }
+    tbody tr:hover .avatar { border-color:rgba(59,130,246,0.45); }
+    .player-name { font-size:14px; font-weight:600; letter-spacing:.01em; }
+
+    .pos-pill {
+      display:inline-flex; align-items:center; gap:5px;
+      font-family:'Barlow Condensed',sans-serif;
+      font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+      padding:3px 10px; border-radius:4px; border:1px solid; white-space:nowrap;
+    }
+    .pos-pill svg { width:11px; height:11px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+    .pos-gk  { background:rgba(251,191,36,0.08);  border-color:rgba(251,191,36,0.28);  color:#fde68a; }
+    .pos-def { background:rgba(59,130,246,0.08);  border-color:rgba(59,130,246,0.28);  color:#93c5fd; }
+    .pos-mid { background:rgba(52,211,153,0.08);  border-color:rgba(52,211,153,0.28);  color:#6ee7b7; }
+    .pos-fwd { background:rgba(248,113,113,0.08); border-color:rgba(248,113,113,0.26); color:#fca5a5; }
+
+    /* editable inputs */
+    .stat-input {
+      width:54px; text-align:center;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.10);
+      border-radius:6px; padding:5px 6px;
+      font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700;
+      color:var(--white); outline:none; letter-spacing:.02em;
+      transition:border-color .18s,background .18s;
+      -moz-appearance:textfield;
+    }
+    .stat-input::-webkit-outer-spin-button,
+    .stat-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+    .stat-input:focus { border-color:rgba(251,191,36,0.5); background:rgba(251,191,36,0.07); }
+    .stat-input::placeholder { color:rgba(255,255,255,0.15); font-size:13px; font-weight:400; }
+
+    /* no results */
+    .no-results { display:none; text-align:center; padding:48px 20px; color:var(--muted); font-size:14px; font-weight:500; }
+    .no-results svg { width:32px; height:32px; fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.5; display:block; margin:0 auto 10px; }
+
+    /* toast */
+    #toast {
+      position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(60px);
+      background:rgba(6,15,46,0.96); border:1px solid rgba(59,130,246,0.4);
+      border-radius:8px; padding:10px 20px;
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.06em; text-transform:uppercase;
+      color:var(--white); z-index:999; opacity:0;
+      transition:transform .25s,opacity .25s; pointer-events:none; white-space:nowrap;
+    }
+    #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    .foot {
+      margin-top:32px; text-align:center;
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:600;
+      letter-spacing:.07em; text-transform:uppercase; color:rgba(107,140,199,0.35);
+    }
+
+    @media(max-width:720px){
+      .stats-row { grid-template-columns:repeat(2,1fr); }
+      .avatar { display:none; }
+      td,th { padding:10px 12px; }
+    }
+    @media(max-width:480px){
+      .hero-title { font-size:44px; }
+      .stat-input { width:44px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<div class="page">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <a href="index.html" class="back-btn">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back Home
+    </a>
+    <div class="topbar-right"><span>SEN 28</span> &nbsp;/&nbsp; Season Statistics</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      Season Statistics
+    </div>
+    <h1 class="hero-title">300 LEVEL<br><span class="accent">FOOTBALL STATS</span></h1>
+    <p class="hero-sub">Full squad breakdown — positions, appearances, goals and assists. Click any figure to edit; changes save automatically.</p>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="stat-num" id="sc-players">17</div>
+      <div class="stat-label">Squad Size</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+      </div>
+      <div class="stat-num" id="sc-goals">0</div>
+      <div class="stat-label">Total Goals</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="stat-num" id="sc-assists">0</div>
+      <div class="stat-label">Total Assists</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </div>
+      <div class="stat-num" id="sc-games">—</div>
+      <div class="stat-label">Games Played</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" type="text" id="search" placeholder="Search player or position" autocomplete="off">
+    </div>
+    <button class="filter-btn active" id="f-all">All</button>
+    <button class="filter-btn" id="f-gk">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M12 3v18M2 12h20"/></svg>GK
+    </button>
+    <button class="filter-btn" id="f-def">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>DEF
+    </button>
+    <button class="filter-btn" id="f-mid">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20"/><path d="M2 12h20"/></svg>MID
+    </button>
+    <button class="filter-btn" id="f-fwd">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>FWD
+    </button>
+    <button class="save-btn" id="f-save">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Save All
+    </button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px">#</th>
+          <th>Player</th>
+          <th>Position</th>
+          <th class="c">Apps</th>
+          <th class="c">Goals</th>
+          <th class="c">Assists</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="no-results" id="no-results">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      No results found
+    </div>
+  </div>
+
+  <p class="foot">SEN 28 &nbsp;&middot;&nbsp; 300 Level &nbsp;&middot;&nbsp; Data stored locally</p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const SQUAD = [
+    { name:'Underrated',    pos:'Goalkeeper',                   grp:'gk'  },
+    { name:'Legit Prevail', pos:'Central Midfielder',            grp:'mid' },
+    { name:'Enoch',         pos:'Center Back',                  grp:'def' },
+    { name:'Morpheus',      pos:'Center Back',                  grp:'def' },
+    { name:'Onyx',          pos:'Left Back',                    grp:'def' },
+    { name:'Bolu',          pos:'Right Back',                   grp:'def' },
+    { name:'Dammy',         pos:'Central Forward',              grp:'fwd' },
+    { name:'Tobi',          pos:'Left Back',                    grp:'def' },
+    { name:'Adewale',       pos:'Striker',                      grp:'fwd' },
+    { name:'Hesax',         pos:'Central Attacking Midfielder',  grp:'mid' },
+    { name:'Darkson',       pos:'Defensive Midfielder',         grp:'mid' },
+    { name:'G.B',           pos:'Right Midfielder',             grp:'mid' },
+    { name:'Treasure',      pos:'Central Midfielder',           grp:'mid' },
+    { name:'AY',            pos:'Goalkeeper',                   grp:'gk'  },
+    { name:'Rolex',         pos:'Central Forward',              grp:'fwd' },
+    { name:'Jenyo',         pos:'Central Forward',              grp:'fwd' },
+    { name:'Kolade',        pos:'Right Midfielder',             grp:'mid' },
+    { name:'Sebi',          pos:'Striker',                      grp:'fwd', },
+    { name:'Ibrolam',       pos:'Central Midfielder',           grp:'mid', },
+  ];
+
+  const AVATAR_BG = { gk:'#5c3d0a', def:'#0f2d6b', mid:'#0c3d2a', fwd:'#5c1a1a' };
+
+  const POS_ICON = {
+    gk:  `<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M12 3v18M2 12h20"/></svg>`,
+    def: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    mid: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20"/><path d="M2 12h20"/></svg>`,
+    fwd: `<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  };
+
+  const STORAGE_KEY = 'sen28_300lvl_v3';
+  let stats = {};
+  try { stats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+
+  let activeFilter = 'all';
+
+  function initials(n) { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+
+  function posPill(grp, label) {
+    const cls = { gk:'pos-gk', def:'pos-def', mid:'pos-mid', fwd:'pos-fwd' }[grp] || 'pos-mid';
+    return `<span class="pos-pill ${cls}">${POS_ICON[grp] || ''} ${label}</span>`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function getStat(name, field) { return stats[name]?.[field] ?? ''; }
+  function setStat(name, field, val) {
+    if (!stats[name]) stats[name] = {};
+    stats[name][field] = val;
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch(e) {}
+  }
+
+  function updateSummary() {
+    let goals = 0, assists = 0, games = 0;
+    SQUAD.forEach(p => {
+      goals   += parseInt(getStat(p.name, 'goals'))   || 0;
+      assists += parseInt(getStat(p.name, 'assists')) || 0;
+      games    = Math.max(games, parseInt(getStat(p.name, 'games')) || 0);
+    });
+    document.getElementById('sc-players').textContent = SQUAD.length;
+    document.getElementById('sc-goals').textContent   = goals;
+    document.getElementById('sc-assists').textContent = assists;
+    document.getElementById('sc-games').textContent   = games || '—';
+  }
+
+  function buildRow(p, rank, delay) {
+    const tr = document.createElement('tr');
+    tr.dataset.grp  = p.grp;
+    tr.dataset.name = p.name.toLowerCase();
+    tr.dataset.pos  = p.pos.toLowerCase();
+    tr.style.animationDelay = delay + 's';
+
+    tr.innerHTML = `
+      <td><span class="rank-num">${rank}</span></td>
+      <td>
+        <div class="player-cell">
+          <div class="avatar" style="background:${AVATAR_BG[p.grp]}">${initials(p.name)}</div>
+          <span class="player-name">${p.name}</span>
+        </div>
+      </td>
+      <td>${posPill(p.grp, p.pos)}</td>
+      <td class="c"><input class="stat-input" type="number" min="0" placeholder="—" data-player="${p.name}" data-field="games"   value="${getStat(p.name,'games')}"></td>
+      <td class="c"><input class="stat-input" type="number" min="0" placeholder="—" data-player="${p.name}" data-field="goals"   value="${getStat(p.name,'goals')}"></td>
+      <td class="c"><input class="stat-input" type="number" min="0" placeholder="—" data-player="${p.name}" data-field="assists" value="${getStat(p.name,'assists')}"></td>
+    `;
+
+    tr.querySelectorAll('.stat-input').forEach(inp => {
+      inp.addEventListener('input', function() {
+        setStat(this.dataset.player, this.dataset.field, this.value);
+        updateSummary();
+      });
+      inp.addEventListener('change', function() {
+        setStat(this.dataset.player, this.dataset.field, this.value);
+        persist();
+      });
+    });
+
+    return tr;
+  }
+
+  function render() {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    let shown = 0;
+    SQUAD.forEach(p => {
+      const matchQ   = !q || p.name.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q);
+      const matchGrp = activeFilter === 'all' || p.grp === activeFilter;
+      if (!matchQ || !matchGrp) return;
+      tbody.appendChild(buildRow(p, shown + 1, shown * 0.035));
+      shown++;
+    });
+    document.getElementById('no-results').style.display = shown ? 'none' : 'block';
+    updateSummary();
+  }
+
+  ['all','gk','def','mid','fwd'].forEach(grp => {
+    document.getElementById('f-' + grp).addEventListener('click', function() {
+      activeFilter = grp;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      render();
+    });
+  });
+
+  document.getElementById('f-save').addEventListener('click', () => {
+    persist();
+    updateSummary();
+    showToast('Stats saved');
+  });
+
+  document.getElementById('search').addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>

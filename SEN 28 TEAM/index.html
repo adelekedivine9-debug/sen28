@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEN 28 — Team Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #060f2e;
+      --blue:    #1d4ed8;
+      --mid:     #2563eb;
+      --sky:     #3b82f6;
+      --gold:    #fbbf24;
+      --white:   #ffffff;
+      --muted:   #6b8cc7;
+      --muted2:  #93c5fd;
+      --surface: rgba(255,255,255,0.04);
+      --border:  rgba(255,255,255,0.08);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── background ── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 50% at 12% 0%,   rgba(29,78,216,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 88%,  rgba(37,99,235,0.14) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 30% at 50% 50%,  rgba(251,191,36,0.04) 0%, transparent 65%),
+        linear-gradient(165deg, #060f2e 0%, #091840 45%, #060f2e 100%);
+    }
+    .bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent 0, transparent 80px,
+        rgba(255,255,255,0.009) 80px, rgba(255,255,255,0.009) 160px
+      );
+    }
+
+    .blob { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; animation:blobDrift 16s ease-in-out infinite alternate; }
+    .b1{ width:420px; height:420px; top:-90px; right:-70px; background:rgba(29,78,216,0.16); }
+    .b2{ width:220px; height:220px; bottom:8%;  left:-50px; background:rgba(251,191,36,0.07); animation-delay:7s; }
+    .b3{ width:160px; height:160px; top:52%;    right:5%;   background:rgba(59,130,246,0.10); animation-delay:12s; }
+    @keyframes blobDrift {
+      from { transform: scale(1) translate(0,0); }
+      to   { transform: scale(1.08) translate(10px,-16px); }
+    }
+
+    /* ── page ── */
+    .page {
+      position: relative; z-index: 1;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 52px 24px 80px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* ── top rule ── */
+    .top-rule {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 60px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp .5s ease both;
+    }
+    .wordmark {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .wordmark span { color: var(--white); }
+    .status-dot {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .10em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52,211,153,0.5);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.5); }
+      60%      { box-shadow: 0 0 0 5px rgba(52,211,153,0); }
+    }
+
+    /* ── hero ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeUp .55s ease .05s both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(-14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--sky); margin-bottom: 18px;
+    }
+    .eyebrow-line { width: 28px; height: 1px; background: var(--sky); }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 14vw, 120px);
+      letter-spacing: .04em; line-height: .88;
+      color: var(--white);
+      margin-bottom: 18px;
+    }
+    .hero-title .num { color: var(--gold); }
+
+    .hero-divider {
+      width: 48px; height: 2px;
+      background: linear-gradient(90deg, var(--mid), var(--gold));
+      margin: 0 auto 18px;
+      border-radius: 2px;
+    }
+
+    .hero-sub {
+      font-size: 15px; font-weight: 400; color: var(--muted);
+      line-height: 1.75; letter-spacing: .01em; max-width: 420px; margin: 0 auto;
+    }
+
+    /* ── cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 26px 28px;
+      display: flex; flex-direction: column; align-items: flex-start;
+      text-decoration: none;
+      overflow: hidden;
+      transition: border-color .22s, background .22s, transform .28s cubic-bezier(.22,1,.36,1);
+      animation: cardIn .5s ease both;
+    }
+    .card:nth-child(1){ animation-delay:.14s; }
+    .card:nth-child(2){ animation-delay:.22s; }
+    .card:nth-child(3){ animation-delay:.30s; }
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .card:hover {
+      border-color: rgba(59,130,246,0.40);
+      background: rgba(29,78,216,0.12);
+      transform: translateY(-5px);
+    }
+
+    /* top accent bar */
+    .card::before {
+      content: ''; position: absolute;
+      top:0; left:0; right:0; height: 2px;
+      border-radius: 14px 14px 0 0;
+      opacity: .7;
+      transition: opacity .22s;
+    }
+    .card:hover::before { opacity: 1; }
+    .card-a::before { background: linear-gradient(90deg,#3b82f6,#1d4ed8); }
+    .card-b::before { background: linear-gradient(90deg,#fbbf24,#f59e0b); }
+    .card-c::before { background: linear-gradient(90deg,#34d399,#059669); }
+
+    /* icon box */
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      transition: background .22s, border-color .22s;
+    }
+    .card:hover .card-icon {
+      background: rgba(29,78,216,0.22);
+      border-color: rgba(59,130,246,0.35);
+    }
+    .card-icon svg {
+      width: 18px; height: 18px; fill: none;
+      stroke: var(--muted2); stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px; letter-spacing: .05em;
+      color: var(--white); margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px; font-weight: 400; color: var(--muted);
+      line-height: 1.65; flex: 1; margin-bottom: 24px;
+    }
+
+    .card-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted2);
+      transition: color .2s, gap .2s;
+    }
+    .card:hover .card-link { color: var(--white); gap: 9px; }
+    .card-link svg {
+      width: 13px; height: 13px; fill: none;
+      stroke: currentColor; stroke-width: 2.5;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ── footer ── */
+    .foot {
+      margin-top: 52px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      color: rgba(107,140,199,0.32);
+      text-align: center;
+      animation: fadeUp .5s ease .4s both;
+    }
+
+    /* ── responsive ── */
+    @media(max-width:620px){
+      .cards { grid-template-columns: 1fr; }
+      .hero-title { font-size: 80px; }
+    }
+    @media(max-width:400px){
+      .hero-title { font-size: 64px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<div class="page">
+
+  <!-- TOP RULE -->
+  <div class="top-rule">
+    <span class="wordmark"><span>SEN 28</span> &nbsp;/&nbsp; Team Data Portal</span>
+    <span class="status-dot">
+      <span class="dot"></span>
+      Active Season
+    </span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      Football Statistics
+      <span class="eyebrow-line"></span>
+    </div>
+    <h1 class="hero-title">SEN <span class="num">28</span></h1>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">Team data, match ratings and player statistics across all squad levels.</p>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards">
+
+    <a class="card card-a" href="200level.html">
+      <div class="card-icon">
+        <!-- users icon -->
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="card-title">200 Level</div>
+      <p class="card-desc">Player appearances, goals and assists for the 200 level squad.</p>
+      <span class="card-link">
+        View Session
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </span>
+    </a>
+
+    <a class="card card-b" href="300level.html">
+      <div class="card-icon">
+        <!-- bar chart icon -->
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6"  y1="20" x2="6"  y2="14"/><line x1="2"  y1="20" x2="22" y2="20"/></svg>
+      </div>
+      <div class="card-title">300 Level</div>
+      <p class="card-desc">Full statistical breakdown for the 300 level squad this season.</p>
+      <span class="card-link">
+        View Session
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </span>
+    </a>
+
+    <a class="card card-c" href="MatchRating.html">
+      <div class="card-icon">
+        <!-- star icon -->
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div class="card-title">Match Rating</div>
+      <p class="card-desc">Rate individual player performances from the latest fixture.</p>
+      <span class="card-link">
+        View Ratings
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </span>
+    </a>
+
+  </div>
+
+  <p class="foot">SEN 28 &nbsp;&middot;&nbsp; Team Data Portal &nbsp;&middot;&nbsp; All rights reserved</p>
+
+</div>
+</body>
+</html>
