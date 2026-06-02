@@ -3,209 +3,548 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Match Rating</title>
-
+  <title>Match Rating — SEN 28</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-      font-family:Arial,sans-serif;
+    :root {
+      --navy:    #060f2e;
+      --blue:    #1d4ed8;
+      --mid:     #2563eb;
+      --sky:     #3b82f6;
+      --gold:    #fbbf24;
+      --gold-dk: #f59e0b;
+      --white:   #ffffff;
+      --muted:   #6b8cc7;
+      --muted2:  #93c5fd;
+      --surface: rgba(255,255,255,0.04);
+      --border:  rgba(255,255,255,0.08);
+      --green:   #34d399;
+      --red:     #f87171;
     }
 
-    body{
-      background:#021438;
-      padding:30px;
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .container{
-      max-width:1200px;
-      margin:auto;
+    /* background */
+    .bg {
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(ellipse 65% 45% at 8% 0%,  rgba(29,78,216,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 35% at 92% 88%, rgba(37,99,235,0.14) 0%, transparent 55%),
+        linear-gradient(165deg,#060f2e 0%,#091840 45%,#060f2e 100%);
+    }
+    .bg::after {
+      content:''; position:absolute; inset:0;
+      background: repeating-linear-gradient(
+        0deg, transparent 0,transparent 80px,
+        rgba(255,255,255,0.009) 80px,rgba(255,255,255,0.009) 160px
+      );
+    }
+    .blob { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; animation:blobDrift 16s ease-in-out infinite alternate; }
+    .b1 { width:400px; height:400px; top:-80px; right:-70px; background:rgba(29,78,216,0.16); }
+    .b2 { width:200px; height:200px; bottom:10%; left:-50px; background:rgba(251,191,36,0.07); animation-delay:7s; }
+    @keyframes blobDrift {
+      from { transform:scale(1) translate(0,0); }
+      to   { transform:scale(1.08) translate(10px,-16px); }
     }
 
-    .header{
-      background:#0a3488;;
-      padding:25px;
-      border-radius:20px;
-      margin-bottom:25px;
-      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    /* page */
+    .page { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:36px 24px 80px; }
+
+    /* topbar */
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:36px; flex-wrap:wrap; gap:12px;
+      padding-bottom:24px; border-bottom:1px solid var(--border);
+    }
+    .back-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:13px;
+      letter-spacing:.06em; text-transform:uppercase;
+      color:var(--muted); text-decoration:none;
+      padding:9px 18px;
+      background:var(--surface); border:1px solid var(--border); border-radius:8px;
+      transition:all .2s;
+    }
+    .back-btn:hover { background:rgba(29,78,216,0.20); border-color:rgba(59,130,246,0.4); color:var(--white); }
+    .back-btn svg { width:14px; height:14px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+    .topbar-right {
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+    }
+    .topbar-right span { color:var(--white); }
+
+    /* hero */
+    .hero { margin-bottom:28px; animation:fadeUp .5s ease both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:8px;
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.14em; text-transform:uppercase; color:var(--sky); margin-bottom:12px;
+    }
+    .eyebrow-line { width:24px; height:1px; background:var(--sky); }
+    .hero-title {
+      font-family:'Bebas Neue',sans-serif;
+      font-size:clamp(40px,6vw,64px); letter-spacing:.03em; line-height:.92;
+      color:var(--white); margin-bottom:12px;
+    }
+    .hero-title .accent { color:var(--gold); }
+    .hero-sub {
+      font-size:14px; font-weight:400; color:var(--muted); line-height:1.7;
+      max-width:500px; letter-spacing:.01em;
     }
 
-    .header h1{
-      color:#222;
+    /* stat cards */
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:24px; }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px;
+      padding:20px 18px; position:relative; overflow:hidden;
+      transition:border-color .2s,transform .2s,background .2s;
+      animation:fadeUp .5s ease both;
+    }
+    .stat-card:nth-child(1){animation-delay:.08s}
+    .stat-card:nth-child(2){animation-delay:.14s}
+    .stat-card:nth-child(3){animation-delay:.20s}
+    .stat-card:hover { border-color:rgba(59,130,246,0.35); background:rgba(29,78,216,0.12); transform:translateY(-2px); }
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+    .stat-card:nth-child(1)::before { background:linear-gradient(90deg,#3b82f6,#1d4ed8); }
+    .stat-card:nth-child(2)::before { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
+    .stat-card:nth-child(3)::before { background:linear-gradient(90deg,#34d399,#059669); }
+    .stat-icon-wrap {
+      width:30px; height:30px; border-radius:8px; margin-bottom:12px;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(255,255,255,0.06);
+    }
+    .stat-icon-wrap svg { width:16px; height:16px; fill:none; stroke:var(--muted2); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .stat-num {
+      font-family:'Bebas Neue',sans-serif; font-size:36px; letter-spacing:.02em;
+      color:var(--white); line-height:1; margin-bottom:4px;
+    }
+    .stat-label {
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
     }
 
-    .back-btn{
-      display:flex;
-      width: 5em;
-      margin-top:15px;
-      background:red;
-      color:#0a3488;
-      padding:10px 18px;
-      text-decoration:solid;
-      border-radius:10px;
+    /* progress */
+    .progress-wrap {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:10px; padding:14px 18px;
+      display:flex; align-items:center; gap:14px;
+      margin-bottom:14px;
+    }
+    .progress-label {
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase; color:var(--muted); white-space:nowrap;
+    }
+    .progress-track { flex:1; height:4px; background:rgba(255,255,255,0.07); border-radius:4px; overflow:hidden; }
+    .progress-fill  { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--mid),var(--gold)); transition:width .4s ease; width:0%; }
+    .progress-pct {
+      font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700;
+      color:var(--gold); min-width:36px; text-align:right; letter-spacing:.02em;
     }
 
-    .table-container{
-      background:red;
-      border-radius:20px;
-      overflow-x:auto;
-      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    /* controls */
+    .controls { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .search-wrap { flex:1; min-width:200px; position:relative; }
+    .search-wrap svg {
+      position:absolute; left:13px; top:50%; transform:translateY(-50%);
+      width:15px; height:15px; fill:none; stroke:var(--muted);
+      stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+    }
+    .search-input {
+      width:100%; background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:10px 14px 10px 40px;
+      font-family:'Barlow',sans-serif; font-size:14px; font-weight:400;
+      color:var(--white); outline:none; letter-spacing:.01em;
+      transition:border-color .2s,background .2s;
+    }
+    .search-input::placeholder { color:var(--muted); }
+    .search-input:focus { border-color:rgba(59,130,246,0.5); background:rgba(29,78,216,0.12); }
+
+    .ctrl-btn {
+      display:inline-flex; align-items:center; gap:5px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:10px 14px;
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.07em; text-transform:uppercase;
+      color:var(--muted); cursor:pointer; transition:all .18s; white-space:nowrap;
+    }
+    .ctrl-btn:hover { color:var(--white); border-color:rgba(59,130,246,0.4); background:rgba(29,78,216,0.16); }
+    .ctrl-btn.active { color:var(--gold); border-color:rgba(251,191,36,0.45); background:rgba(251,191,36,0.08); }
+    .ctrl-btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+    .reset-btn {
+      display:inline-flex; align-items:center; gap:5px;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:8px; padding:10px 14px;
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.07em; text-transform:uppercase;
+      color:var(--muted); cursor:pointer; transition:all .18s;
+      margin-left:auto;
+    }
+    .reset-btn:hover { color:var(--red); border-color:rgba(248,113,113,0.4); background:rgba(248,113,113,0.07); }
+    .reset-btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+    /* table */
+    .table-wrap {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:16px; overflow:hidden;
+    }
+    table { width:100%; border-collapse:collapse; }
+    thead { background:rgba(9,28,70,0.90); border-bottom:1px solid var(--border); }
+    thead th {
+      padding:13px 18px;
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700;
+      letter-spacing:.10em; text-transform:uppercase; color:var(--muted); text-align:left;
+    }
+    thead th.c { text-align:center; }
+
+    tbody tr {
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      transition:background .15s;
+      animation:rowIn .35s ease both;
+    }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:rgba(29,78,216,0.10); }
+    @keyframes rowIn { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:translateX(0)} }
+
+    td { padding:13px 18px; font-size:14px; font-weight:500; color:var(--white); vertical-align:middle; }
+    td.c { text-align:center; }
+
+    .rank-num {
+      font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700;
+      color:rgba(255,255,255,0.20); letter-spacing:.02em;
     }
 
-    table{
-      width:100%;
-      border-collapse:collapse;
+    /* player cell */
+    .player-cell { display:flex; align-items:center; gap:12px; }
+    .avatar {
+      width:36px; height:36px; border-radius:6px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,#0f2d6b,#1d4ed8);
+      font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:800;
+      color:var(--white); letter-spacing:.03em;
+      border:1px solid rgba(255,255,255,0.10);
+      transition:border-color .2s;
+    }
+    tbody tr:hover .avatar { border-color:rgba(59,130,246,0.45); }
+    .player-name { font-size:14px; font-weight:600; letter-spacing:.01em; }
+
+    /* star rating */
+    .stars { display:inline-flex; gap:3px; }
+    .stars svg {
+      width:17px; height:17px; cursor:pointer;
+      fill:rgba(255,255,255,0.12); stroke:rgba(255,255,255,0.18);
+      stroke-width:1.5; transition:fill .12s, stroke .12s, transform .15s;
+    }
+    .stars svg.on   { fill:var(--gold); stroke:var(--gold-dk); }
+    .stars svg:hover { transform:scale(1.3); }
+
+    /* score pill */
+    .pill {
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:52px; padding:4px 12px; border-radius:4px;
+      font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700;
+      border:1px solid; letter-spacing:.03em;
+    }
+    .pill-none  { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.10); color:rgba(255,255,255,0.25); }
+    .pill-great { background:rgba(52,211,153,0.10);  border-color:rgba(52,211,153,0.30);  color:#6ee7b7; }
+    .pill-good  { background:rgba(59,130,246,0.10);  border-color:rgba(59,130,246,0.28);  color:#93c5fd; }
+    .pill-avg   { background:rgba(251,191,36,0.10);  border-color:rgba(251,191,36,0.28);  color:#fde68a; }
+    .pill-low   { background:rgba(248,113,113,0.08); border-color:rgba(248,113,113,0.25); color:#fca5a5; }
+
+    /* no results */
+    .no-results { display:none; text-align:center; padding:48px 20px; color:var(--muted); font-size:14px; font-weight:500; }
+    .no-results svg { width:32px; height:32px; fill:none; stroke:var(--muted); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.5; display:block; margin:0 auto 10px; }
+
+    /* toast */
+    #toast {
+      position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(60px);
+      background:rgba(6,15,46,0.96); border:1px solid rgba(59,130,246,0.4);
+      border-radius:8px; padding:10px 20px;
+      font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+      letter-spacing:.06em; text-transform:uppercase;
+      color:var(--white); z-index:999; opacity:0;
+      transition:transform .25s,opacity .25s; pointer-events:none; white-space:nowrap;
+    }
+    #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    .foot {
+      margin-top:32px; text-align:center;
+      font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:600;
+      letter-spacing:.07em; text-transform:uppercase; color:rgba(107,140,199,0.35);
     }
 
-    thead{
-      background:#0a3488;
+    @media(max-width:600px){
+      .stats-row { grid-template-columns:repeat(3,1fr); }
+      .avatar { display:none; }
+      td,th { padding:10px 12px; }
     }
-
-    th, td{
-      padding:18px;
-      text-align:left;
+    @media(max-width:420px){
+      .stats-row { grid-template-columns:1fr 1fr; }
+      .hero-title { font-size:44px; }
     }
-
-    tbody tr{
-      border-bottom:1px solid #eee;
-    }
-
-    tbody tr:hover{
-      background:#0a3488;
-    }
-
   </style>
-
 </head>
-
 <body>
 
-  <div class="container">
+<div class="bg"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
 
-    <div class="header">
+<div class="page">
 
-      <h1>Player Rating Vs IFT</h1>
-
-      <a href="index.html" class="back-btn">
-        ← Back Home
-      </a>
-
-    </div>
-
-    <div class="table-container">
-
-      <table>
-
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Rating</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr>
-            <td>Underrated</td>
-            <td>--</td>
-
-          <tr>
-            <td>Legit Prevail</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Enoch</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Morpheus</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Onyx</td>
-            <td>--</td>
-          </tr>
-          
-          <tr>
-            <td>Bolu</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Dammy</td>
-            <td>--</td>
-          </tr>
-
-           <tr>
-            <td>Tobi</td>
-            <td>--</td>
-          </tr>
-
-           <tr>
-            <td>Adewale</td>
-            <td>--</td>
-          </tr>
-
-           <tr>
-            <td>Hesax</td>
-            <td>--</td>
-          </tr>
-
-           <tr>
-            <td>Darkson</td>
-            <td>--</td>
-
-          <tr>
-            <td>Darkson</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>G.B</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Treasure</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>AY</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Rolex</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Jenyo</td>
-            <td>--</td>
-          </tr>
-
-          <tr>
-            <td>Kolade</td>
-            <td>--</td>
-          </tr>
-
-           <tr>
-            <td>Sebi</td>
-            <td>--</td>
-          </tr>
-        </tbody>
-
-      </table>
-
-    </div>
-
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <a href="index.html" class="back-btn">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back Home
+    </a>
+    <div class="topbar-right"><span>SEN 28</span> &nbsp;/&nbsp; Match Report</div>
   </div>
 
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      Post-Match Analysis
+    </div>
+    <h1 class="hero-title">PLAYER RATINGS<br><span class="accent">VS IFT</span></h1>
+    <p class="hero-sub">Rate each player's performance from the fixture. Ratings are saved locally on this device.</p>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="stat-num" id="sc-total">19</div>
+      <div class="stat-label">Players Listed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div class="stat-num" id="sc-rated">0</div>
+      <div class="stat-label">Rated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="stat-num" id="sc-avg">—</div>
+      <div class="stat-label">Team Average</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <span class="progress-label">Rating Progress</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" type="text" id="search" placeholder="Search player" autocomplete="off">
+    </div>
+    <button class="ctrl-btn" id="sort-name">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>
+      A – Z
+    </button>
+    <button class="ctrl-btn" id="sort-rating">
+      <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+      Rating
+    </button>
+    <button class="reset-btn" id="reset-btn">
+      <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5"/></svg>
+      Reset
+    </button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:44px">#</th>
+          <th>Player</th>
+          <th class="c">Rating</th>
+          <th class="c">Score</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="no-results" id="no-results">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      No results found
+    </div>
+  </div>
+
+  <p class="foot">SEN 28 &nbsp;&middot;&nbsp; Match Report &nbsp;&middot;&nbsp; Ratings stored locally</p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const PLAYERS = [
+    'Underrated','Legit Prevail','Enoch','Morpheus','Onyx',
+    'Bolu','Dammy','Tobi','Adewale','Hesax',
+    'Darkson','G.B','Treasure','AY','Rolex',
+    'Jenyo','Kolade','Sebi'
+  ];
+
+  const KEY = 'sen28_ift_ratings_v1';
+  let ratings = {};
+  try { ratings = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) {}
+
+  let sortMode = null, sortDir = 1;
+
+  function initials(n) { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+
+  function pillClass(r) {
+    if (!r) return 'pill pill-none';
+    if (r >= 4.5) return 'pill pill-great';
+    if (r >= 3.5) return 'pill pill-good';
+    if (r >= 2.5) return 'pill pill-avg';
+    return 'pill pill-low';
+  }
+
+  function starSVG(filled) {
+    return `<svg viewBox="0 0 24 24" class="${filled ? 'on' : ''}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(ratings)); } catch(e) {}
+  }
+
+  function updateStats() {
+    const vals = PLAYERS.map(p => ratings[p] || 0).filter(v => v > 0);
+    const rated = vals.length;
+    const total = PLAYERS.length;
+    const avg   = rated ? (vals.reduce((a,b) => a+b, 0) / rated) : 0;
+    const pct   = Math.round(rated / total * 100);
+
+    document.getElementById('sc-total').textContent = total;
+    document.getElementById('sc-rated').textContent = rated;
+    document.getElementById('sc-avg').textContent   = avg ? avg.toFixed(1) : '—';
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent  = pct + '%';
+  }
+
+  function buildRow(name, rank, delay) {
+    const r = ratings[name] || 0;
+    const tr = document.createElement('tr');
+    tr.dataset.name = name.toLowerCase();
+    tr.style.animationDelay = delay + 's';
+
+    tr.innerHTML = `
+      <td><span class="rank-num">${rank}</span></td>
+      <td>
+        <div class="player-cell">
+          <div class="avatar">${initials(name)}</div>
+          <span class="player-name">${name}</span>
+        </div>
+      </td>
+      <td class="c">
+        <div class="stars" data-player="${name}">
+          ${[1,2,3,4,5].map(i => starSVG(i <= r)).join('')}
+        </div>
+      </td>
+      <td class="c">
+        <span class="${pillClass(r)}">${r ? r.toFixed(1) : '—'}</span>
+      </td>
+    `;
+
+    const stars = tr.querySelectorAll('.stars svg');
+    stars.forEach((s, idx) => {
+      s.addEventListener('click', () => {
+        const v = idx + 1;
+        const prev = ratings[name] || 0;
+        ratings[name] = prev === v ? 0 : v;
+        persist();
+        showToast(ratings[name] ? `${name}  ${ratings[name]} / 5` : `${name}  rating cleared`);
+        render();
+      });
+      s.addEventListener('mouseenter', () => {
+        stars.forEach((x, xi) => x.classList.toggle('on', xi <= idx));
+      });
+      s.addEventListener('mouseleave', () => {
+        const cur = ratings[name] || 0;
+        stars.forEach((x, xi) => x.classList.toggle('on', xi < cur));
+      });
+    });
+
+    return tr;
+  }
+
+  function getList() {
+    let list = [...PLAYERS];
+    if (sortMode === 'name')   list.sort((a,b) => sortDir * a.localeCompare(b));
+    if (sortMode === 'rating') list.sort((a,b) => sortDir * ((ratings[b]||0) - (ratings[a]||0)));
+    return list;
+  }
+
+  function render() {
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    let shown = 0;
+    getList().forEach(name => {
+      if (q && !name.toLowerCase().includes(q)) return;
+      tbody.appendChild(buildRow(name, shown + 1, shown * 0.035));
+      shown++;
+    });
+    document.getElementById('no-results').style.display = shown ? 'none' : 'block';
+    updateStats();
+  }
+
+  document.getElementById('search').addEventListener('input', render);
+
+  document.getElementById('sort-name').addEventListener('click', function() {
+    if (sortMode === 'name') { sortDir *= -1; } else { sortMode = 'name'; sortDir = 1; }
+    document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    render();
+  });
+
+  document.getElementById('sort-rating').addEventListener('click', function() {
+    if (sortMode === 'rating') { sortDir *= -1; } else { sortMode = 'rating'; sortDir = -1; }
+    document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    render();
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!confirm('Reset all ratings? This cannot be undone.')) return;
+    ratings = {};
+    try { localStorage.removeItem(KEY); } catch(e) {}
+    sortMode = null;
+    document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+    showToast('All ratings cleared');
+    render();
+  });
+
+  render();
+</script>
 </body>
 </html>
